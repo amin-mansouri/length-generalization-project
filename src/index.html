@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="When can sequence models learn a rule that transfers to longer sequences and unseen token combinations? A preprint by Kartik Ahuja and Amin Mansouri.">
+  <meta property="og:title" content="On Provable Length and Compositional Generalization">
+  <meta property="og:description" content="How model structure and training support determine what generalizes beyond the training distribution.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://amin-mansouri.github.io/length-generalization-project/assets/mila-social.png">
+  <meta property="og:image:alt" content="Mila – Québec AI Institute">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://amin-mansouri.github.io/length-generalization-project/">
+  <link rel="icon" type="image/png" href="assets/mila-icon.png">
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+  <title>On Provable Length and Compositional Generalization</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a href="https://mila.quebec/en"><img src="assets/mila-logo.svg" width="67" height="20" alt="Mila"></a>
+      <nav aria-label="On this page">
+        <a href="#setup">Setup</a><a href="#theory">Theory</a><a href="#experiments">Experiments</a><a href="#citation">Citation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="hero shell">
+      <p class="eyebrow">arXiv preprint · 2402.04875</p>
+      <h1>On Provable Length and Compositional Generalization</h1>
+      <ul class="authors" aria-label="Authors and affiliations">
+        <li>Kartik Ahuja <span>FAIR (Meta)</span></li>
+        <li><a href="https://amin-mansouri.github.io/">Amin Mansouri</a> <span>EPFL and Mila</span></li>
+      </ul>
+      <p class="standfirst">When does learning a rule on short sequences determine what the model will do on longer ones? The answer depends on what the architecture shares across positions and which token combinations the training distribution exposes.</p>
+      <nav class="resources" aria-label="Paper and code">
+        <a class="primary" href="https://arxiv.org/pdf/2402.04875v6">Read the paper</a>
+        <a href="https://github.com/facebookresearch/Length-and-Compositional-Generalization">View the code</a>
+      </nav>
+    </header>
+
+    <section id="setup" class="shell section">
+      <div class="measure">
+        <h2>Two ways to leave the training distribution</h2>
+        <p>Consider learning to multiply the entries of a sequence. A model trained on pairs can face a longer input at test time, or a new pair assembled from values it has already seen individually. The first shift changes the input length. The second changes which tokens co-occur.</p>
+      </div>
+      <figure class="support figure-wide">
+        <div class="support-panels">
+          <div class="support-panel">
+            <h3>New combinations</h3>
+            <img src="assets/support-composition.png" width="1072" height="823" alt="A pink diamond of training pairs inside a square. The yellow corners contain new combinations of values that occur individually during training.">
+          </div>
+          <div class="support-panel">
+            <h3>Longer sequences</h3>
+            <img src="assets/support-length.png" width="832" height="823" alt="Short training sequences have blue tokens. At test time, sequences continue beyond the training length with additional teal tokens.">
+          </div>
+        </div>
+        <figcaption>Figure 1 from the preprint. The left panel holds length fixed and expands the joint support. The right panel extends the input beyond the longest training sequence. <a href="assets/support.pdf">Original figure (PDF)</a></figcaption>
+      </figure>
+      <div class="measure">
+        <p>The learner sees labels <tex>y_t=f(x_{\le t})</tex> for prefixes through length <tex>T</tex> and minimizes population squared error over those prefixes.</p>
+        <tex-display>R(h;T)=\sum_{t=1}^{T}\mathbb E\,\lVert h(x_{\le t})-y_t\rVert_2^2.</tex-display>
+        <dl class="definitions">
+          <div><dt>Length</dt><dd>Predict at every length under the same sequence-generating distribution, including lengths greater than <tex>T.</tex></dd></div>
+          <div><dt>Composition</dt><dd>Predict on new combinations of marginally supported tokens at lengths up to <tex>T.</tex> At length <tex>t</tex>, the test support is <tex>\prod_{j=1}^{t}\operatorname{supp}(X_j).</tex></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="theory" class="shell section">
+      <div class="measure">
+        <h2>What makes the rule identifiable</h2>
+        <p>Deep Sets gives the simplest example. The data-generating rule <tex>f</tex> and the learner <tex>h</tex> each apply their own feature map to every token, sum the features, and pass the sum through a readout. Sharing a map across positions links the computation on short sequences to the computation on long ones.</p>
+        <tex-display>\begin{aligned} f(x_{\le t})&=\rho\!\left(\sum_{j=1}^{t}\phi(x_j)\right),\\ h(x_{\le t})&=\omega\!\left(\sum_{j=1}^{t}\psi(x_j)\right). \end{aligned}</tex-display>
+        <p>In the paper’s shallow-readout result, <tex>\rho(z)=\sigma(Bz)</tex> and <tex>\omega(z)=\sigma(Az)</tex> share a bijective activation onto its image. With realizability and the required support conditions, any global risk minimizer agrees with the teacher on training support. The proof uses agreement and its derivatives to identify the transformed token features.</p>
+        <tex-display>A\psi(x)=B\phi(x),\qquad x\in[0,1]^n.</tex-display>
+        <p>The relation survives summation over any number of tokens, including combinations absent from the joint training support. With invertible readout matrices it also yields a linear relation between the learner’s features and the teacher’s.</p>
+        <h3>Attention and recurrence</h3>
+        <p>The structured results also cover particular variants of causal attention, state space models, and vanilla RNNs. Their requirements differ. For example, the single-layer attention result uses full pairwise token support and an average of shared query–token interactions. The state space result uses a linear recurrence with invertible matrices and training sequences that give a full-rank system.</p>
+        <tex-display>\begin{aligned} h(x_{\le t})&=\omega\!\left(\frac{1}{t}\sum_{j=1}^{t}\psi(x_t,x_j)\right),\\ s_t&=\Lambda s_{t-1}+Bx_t. \end{aligned}</tex-display>
+        <h3>Capacity and intermediate supervision</h3>
+        <p>A sufficiently expressive class can contain several equally good fits to the training distribution. One counterexample adds a fixed nonzero offset after length <tex>T</tex> while agreeing with the teacher on every observed length.</p>
+        <tex-display>h(x_{\le t})=f(x_{\le t})+c\,\mathbf 1\{t&gt;T\}.</tex-display>
+        <p>For a finite realizable class, each incorrect continuation that ever incurs error can be ruled out at some finite prefix length. This gives a finite, problem-dependent training threshold. The paper extends this argument to approximate guarantees through a finite parameter cover under uniform Lipschitz control across lengths.</p>
+        <p>Another way to constrain the learner is to supervise the teacher’s intermediate computation. In the Deep Sets example, the extra target is the sum of teacher features, <tex>s_t=\sum_{j\le t}\phi(x_j).</tex> Matching this sum at consecutive prefixes identifies the individual features. With enough coverage of the teacher’s hidden states to identify the readout, this form of chain-of-thought supervision gives length guarantees for richer models.</p>
+      </div>
+    </section>
+
+    <section id="experiments" class="shell section">
+      <div class="measure">
+        <h2>What the synthetic experiments show</h2>
+        <p>A randomly initialized teacher generates labels and a learner from the same architecture class predicts them. The length experiments train on sequences up to <tex>T=10</tex> with 20-dimensional tokens and evaluate lengths up to 100. The composition experiments hold length at 10 and test token combinations from the corners of the input hypercube outside the training region.</p>
+      </div>
+      <figure class="figure-wide">
+        <a class="figure-asset" href="assets/length-loss.pdf" aria-label="Open the four length-generalization plots as a PDF">
+          <img src="assets/length-loss.png" width="2224" height="666" loading="lazy" alt="Test loss through length 100 for Deep Sets, a Transformer, an SSM, and an RNN. Each plot has its own vertical scale.">
+        </a>
+        <figcaption>Figure 2. Test squared error stays small over the tested lengths in the realizable setting. The four vertical axes use different scales. <a href="assets/length-loss.pdf">Original figure (PDF)</a></figcaption>
+      </figure>
+      <div class="measure">
+        <table>
+          <caption>Held-out results, mean over five seeds. Hidden-state <tex>R^2</tex> measures how well a linear regression predicts the teacher’s representation from the learner’s.</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Length 100 <tex>R^2</tex></th><th scope="col">New combinations <tex>R^2</tex></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Deep Sets</th><td>0.97 ± 0.01</td><td>0.96 ± 0.01</td></tr>
+            <tr><th scope="row">Transformer</th><td>0.99 ± 0.01</td><td>1.00 ± 0.00</td></tr>
+            <tr><th scope="row">SSM</th><td>0.99 ± 0.01</td><td>1.00 ± 0.00</td></tr>
+            <tr><th scope="row">RNN</th><td>0.99 ± 0.01</td><td>0.96 ± 0.01</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="trace-grid figure-wide">
+        <figure>
+          <a class="figure-asset" href="assets/transformer-trace.pdf" aria-label="Open the transformer prediction trace as a PDF"><img src="assets/transformer-trace.png" width="2224" height="1123" loading="lazy" alt="The softmax Transformer’s predictions closely follow the teacher from length 10 through length 100 in an example sequence."></a>
+          <figcaption><strong>Agreement beyond training length.</strong> This softmax Transformer tracks the teacher on one example sequence through length 100 (Figure 3). <a href="assets/transformer-trace.pdf">PDF</a></figcaption>
+        </figure>
+        <figure>
+          <a class="figure-asset" href="assets/deep-sets-failure.pdf" aria-label="Open the high-capacity Deep Sets prediction trace as a PDF"><img src="assets/deep-sets-failure.png" width="2224" height="1136" loading="lazy" alt="A high-capacity Deep Sets learner follows the teacher at short lengths. The traces diverge on the longer test segment."></a>
+          <figcaption><strong>A high-capacity failure case.</strong> A Deep Sets learner trained below the critical length fits the short prefixes and diverges later (Appendix B, Figure 4). <a href="assets/deep-sets-failure.pdf">PDF</a></figcaption>
+        </figure>
+      </div>
+      <div class="measure">
+        <p class="scope">The theorems concern population-risk minimizers under explicit architectural, realizability, and support assumptions. Softmax attention appears in the experiments. The structured attention proof uses a different aggregation rule, and the intermediate targets are teacher states in controlled models.</p>
+      </div>
+    </section>
+
+    <section id="citation" class="shell section">
+      <div class="measure">
+        <h2>Citation</h2>
+        <pre><code>@article{ahuja2024provable,
+  title = {On Provable Length and Compositional Generalization},
+  author = {Ahuja, Kartik and Mansouri, Amin},
+  journal = {arXiv preprint arXiv:2402.04875},
+  year = {2024},
+  url = {https://arxiv.org/abs/2402.04875}
+}</code></pre>
+        <p class="version">First posted February 2024. Page based on <a href="https://arxiv.org/abs/2402.04875v6">revision v6</a>, May 2025.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="shell">Figures from the authors’ preprint. <a href="https://amin-mansouri.github.io/#2402.04875">Amin Mansouri’s research</a></div>
+  </footer>
+</body>
+</html>

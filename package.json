@@ -1,0 +1,10 @@
+{
+  "name": "length-generalization-project",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/render-math.cjs"
+  },
+  "devDependencies": {
+    "katex": "0.16.22"
+  }
+}

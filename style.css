@@ -95,7 +95,6 @@ td { font-family: var(--mono); font-size: .91em; white-space: nowrap; }
 .scope { margin-top: 1.55rem; color: var(--muted); }
 pre { margin: 0; padding: .95rem; border: 1px solid var(--rule); background: var(--wash); font: .81rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .version { margin-top: .72rem; color: var(--muted); font-size: .85rem; }
-.footer { padding: 1.15rem 0 1.5rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .83rem; }
 
 @media (max-width: 51rem) {
   .shell { width: min(47rem, 100% - 2.5rem); }

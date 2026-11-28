@@ -13,7 +13,7 @@
   <link rel="canonical" href="https://amin-mansouri.github.io/length-generalization-project/">
   <link rel="icon" type="image/png" href="assets/mila-icon.png">
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=layout">
   <title>On Provable Length and Compositional Generalization</title>
 </head>
 <body>
@@ -28,18 +28,24 @@
   </header>
 
   <main id="main">
-    <header class="hero shell">
-      <p class="eyebrow">arXiv preprint · 2402.04875</p>
-      <h1>On Provable Length and Compositional Generalization</h1>
-      <ul class="authors" aria-label="Authors and affiliations">
-        <li>Kartik Ahuja <span>FAIR (Meta)</span></li>
-        <li><a href="https://amin-mansouri.github.io/">Amin Mansouri</a> <span>EPFL and Mila</span></li>
-      </ul>
-      <p class="standfirst">When does learning a rule on short sequences determine what the model will do on longer ones? The answer depends on what the architecture shares across positions and which token combinations the training distribution exposes.</p>
-      <nav class="resources" aria-label="Paper and code">
-        <a class="primary" href="https://arxiv.org/pdf/2402.04875v6">Read the paper</a>
-        <a href="https://github.com/facebookresearch/Length-and-Compositional-Generalization">View the code</a>
-      </nav>
+    <header class="hero">
+      <div class="shell hero-grid">
+        <div class="hero-title">
+          <p class="eyebrow">arXiv preprint · 2402.04875</p>
+          <h1>On Provable Length and Compositional Generalization</h1>
+          <ul class="authors" aria-label="Authors and affiliations">
+            <li>Kartik Ahuja <span>FAIR (Meta)</span></li>
+            <li><a href="https://amin-mansouri.github.io/">Amin Mansouri</a> <span>EPFL and Mila</span></li>
+          </ul>
+        </div>
+        <div class="hero-note">
+          <p class="standfirst">When does learning a rule on short sequences determine what the model will do on longer ones? The answer depends on what the architecture shares across positions and which token combinations the training distribution exposes.</p>
+          <nav class="resources" aria-label="Paper and code">
+            <a class="primary" href="https://arxiv.org/pdf/2402.04875v6">Read the paper</a>
+            <a href="https://github.com/facebookresearch/Length-and-Compositional-Generalization">View the code</a>
+          </nav>
+        </div>
+      </div>
     </header>
 
     <section id="setup" class="shell section">
@@ -52,40 +58,42 @@
           <div class="support-panel">
             <h3>New combinations</h3>
             <img src="assets/support-composition.png" width="1072" height="823" alt="A pink diamond of training pairs inside a square. The yellow corners contain new combinations of values that occur individually during training.">
+            <p>Predict on new combinations of marginally supported tokens at lengths up to <tex>T.</tex> At length <tex>t</tex>, the test support is <tex>\prod_{j=1}^{t}\operatorname{supp}(X_j).</tex></p>
           </div>
           <div class="support-panel">
             <h3>Longer sequences</h3>
             <img src="assets/support-length.png" width="832" height="823" alt="Short training sequences have blue tokens. At test time, sequences continue beyond the training length with additional teal tokens.">
+            <p>Predict at every length under the same sequence-generating distribution, including lengths greater than <tex>T.</tex></p>
           </div>
         </div>
-        <figcaption>Figure 1 from the preprint. The left panel holds length fixed and expands the joint support. The right panel extends the input beyond the longest training sequence. <a href="assets/support.pdf">Original figure (PDF)</a></figcaption>
+        <figcaption>Figure 1 from the preprint. The first panel holds length fixed and expands the joint support. The second extends the input beyond the longest training sequence. <a href="assets/support.pdf">Original figure (PDF)</a></figcaption>
       </figure>
       <div class="measure">
         <p>The learner sees labels <tex>y_t=f(x_{\le t})</tex> for prefixes through length <tex>T</tex> and minimizes population squared error over those prefixes.</p>
         <tex-display>R(h;T)=\sum_{t=1}^{T}\mathbb E\,\lVert h(x_{\le t})-y_t\rVert_2^2.</tex-display>
-        <dl class="definitions">
-          <div><dt>Length</dt><dd>Predict at every length under the same sequence-generating distribution, including lengths greater than <tex>T.</tex></dd></div>
-          <div><dt>Composition</dt><dd>Predict on new combinations of marginally supported tokens at lengths up to <tex>T.</tex> At length <tex>t</tex>, the test support is <tex>\prod_{j=1}^{t}\operatorname{supp}(X_j).</tex></dd></div>
-        </dl>
       </div>
     </section>
 
     <section id="theory" class="shell section">
-      <div class="measure">
-        <h2>What makes the rule identifiable</h2>
-        <p>Deep Sets gives the simplest example. The data-generating rule <tex>f</tex> and the learner <tex>h</tex> each apply their own feature map to every token, sum the features, and pass the sum through a readout. Sharing a map across positions links the computation on short sequences to the computation on long ones.</p>
-        <tex-display>\begin{aligned} f(x_{\le t})&=\rho\!\left(\sum_{j=1}^{t}\phi(x_j)\right),\\ h(x_{\le t})&=\omega\!\left(\sum_{j=1}^{t}\psi(x_j)\right). \end{aligned}</tex-display>
-        <p>In the paper’s shallow-readout result, <tex>\rho(z)=\sigma(Bz)</tex> and <tex>\omega(z)=\sigma(Az)</tex> share a bijective activation onto its image. With realizability and the required support conditions, any global risk minimizer agrees with the teacher on training support. The proof uses agreement and its derivatives to identify the transformed token features.</p>
-        <tex-display>A\psi(x)=B\phi(x),\qquad x\in[0,1]^n.</tex-display>
-        <p>The relation survives summation over any number of tokens, including combinations absent from the joint training support. With invertible readout matrices it also yields a linear relation between the learner’s features and the teacher’s.</p>
-        <h3>Attention and recurrence</h3>
-        <p>The structured results also cover particular variants of causal attention, state space models, and vanilla RNNs. Their requirements differ. For example, the single-layer attention result uses full pairwise token support and an average of shared query–token interactions. The state space result uses a linear recurrence with invertible matrices and training sequences that give a full-rank system.</p>
-        <tex-display>\begin{aligned} h(x_{\le t})&=\omega\!\left(\frac{1}{t}\sum_{j=1}^{t}\psi(x_t,x_j)\right),\\ s_t&=\Lambda s_{t-1}+Bx_t. \end{aligned}</tex-display>
-        <h3>Capacity and intermediate supervision</h3>
-        <p>A sufficiently expressive class can contain several equally good fits to the training distribution. One counterexample adds a fixed nonzero offset after length <tex>T</tex> while agreeing with the teacher on every observed length.</p>
-        <tex-display>h(x_{\le t})=f(x_{\le t})+c\,\mathbf 1\{t&gt;T\}.</tex-display>
-        <p>For a finite realizable class, each incorrect continuation that ever incurs error can be ruled out at some finite prefix length. This gives a finite, problem-dependent training threshold. The paper extends this argument to approximate guarantees through a finite parameter cover under uniform Lipschitz control across lengths.</p>
-        <p>Another way to constrain the learner is to supervise the teacher’s intermediate computation. In the Deep Sets example, the extra target is the sum of teacher features, <tex>s_t=\sum_{j\le t}\phi(x_j).</tex> Matching this sum at consecutive prefixes identifies the individual features. With enough coverage of the teacher’s hidden states to identify the readout, this form of chain-of-thought supervision gives length guarantees for richer models.</p>
+      <h2>What makes the rule identifiable</h2>
+      <div class="theory-grid">
+        <div class="theory-core">
+          <p>Deep Sets gives the simplest example. The data-generating rule <tex>f</tex> and the learner <tex>h</tex> each apply their own feature map to every token, sum the features, and pass the sum through a readout. Sharing a map across positions links the computation on short sequences to the computation on long ones.</p>
+          <tex-display>\begin{aligned} f(x_{\le t})&=\rho\!\left(\sum_{j=1}^{t}\phi(x_j)\right),\\ h(x_{\le t})&=\omega\!\left(\sum_{j=1}^{t}\psi(x_j)\right). \end{aligned}</tex-display>
+          <p>In the paper’s shallow-readout result, <tex>\rho(z)=\sigma(Bz)</tex> and <tex>\omega(z)=\sigma(Az)</tex> share a bijective activation onto its image. With realizability and the required support conditions, any global risk minimizer agrees with the teacher on training support. The proof uses agreement and its derivatives to identify the transformed token features.</p>
+          <tex-display>A\psi(x)=B\phi(x),\qquad x\in[0,1]^n.</tex-display>
+          <p>The relation survives summation over any number of tokens, including combinations absent from the joint training support. With invertible readout matrices it also yields a linear relation between the learner’s features and the teacher’s.</p>
+        </div>
+        <div class="theory-extensions">
+          <h3>Attention and recurrence</h3>
+          <p>The structured results also cover particular variants of causal attention, state space models, and vanilla RNNs. Their requirements differ. For example, the single-layer attention result uses full pairwise token support and an average of shared query–token interactions. The state space result uses a linear recurrence with invertible matrices and training sequences that give a full-rank system.</p>
+          <tex-display>\begin{aligned} h(x_{\le t})&=\omega\!\left(\frac{1}{t}\sum_{j=1}^{t}\psi(x_t,x_j)\right),\\ s_t&=\Lambda s_{t-1}+Bx_t. \end{aligned}</tex-display>
+          <h3>Capacity and intermediate supervision</h3>
+          <p>A sufficiently expressive class can contain several equally good fits to the training distribution. One counterexample adds a fixed nonzero offset after length <tex>T</tex> while agreeing with the teacher on every observed length.</p>
+          <tex-display>h(x_{\le t})=f(x_{\le t})+c\,\mathbf 1\{t&gt;T\}.</tex-display>
+          <p>For a finite realizable class, each incorrect continuation that ever incurs error can be ruled out at some finite prefix length. This gives a finite, problem-dependent training threshold. The paper extends this argument to approximate guarantees through a finite parameter cover under uniform Lipschitz control across lengths.</p>
+          <p>Another way to constrain the learner is to supervise the teacher’s intermediate computation. In the Deep Sets example, the extra target is the sum of teacher features, <tex>s_t=\sum_{j\le t}\phi(x_j).</tex> Matching this sum at consecutive prefixes identifies the individual features. With enough coverage of the teacher’s hidden states to identify the readout, this form of chain-of-thought supervision gives length guarantees for richer models.</p>
+        </div>
       </div>
     </section>
 

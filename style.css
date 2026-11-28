@@ -34,7 +34,7 @@ img { display: block; max-width: 100%; height: auto; }
 
 .masthead { border-bottom: 1px solid var(--rule); }
 .masthead-inner { min-height: 3.35rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.masthead-inner > a { flex: none; }
+.affiliation-logos { display: flex; flex: none; align-items: center; gap: .85rem; }
 .masthead nav { display: flex; flex-wrap: wrap; gap: .25rem 1.15rem; }
 .masthead nav a { color: var(--ink); font: .78rem/1.4 var(--mono); text-decoration: none; }
 .masthead nav a:hover { text-decoration: underline; }
@@ -115,4 +115,7 @@ pre { margin: 0; padding: .95rem; border: 1px solid var(--rule); background: var
   .equation { padding-inline: .4rem; }
   table { font-size: .79rem; }
   th, td { padding-inline: .33rem; }
+}
+@media (max-width: 24rem) {
+  .masthead-inner { flex-direction: column; align-items: flex-start; gap: .5rem; padding-block: .65rem; }
 }

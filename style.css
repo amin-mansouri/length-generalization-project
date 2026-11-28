@@ -41,7 +41,6 @@ img { display: block; max-width: 100%; height: auto; }
 
 .hero { background: var(--cover); color: var(--on-cover); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(1.25rem, 4.65vw, 4.85rem); align-items: end; padding-block: clamp(2.4rem, 5.3vw, 4.65rem); }
-.eyebrow { margin: 0 0 1.12rem; color: #f0d3a7; font: .8rem/1.4 var(--mono); }
 h1 { max-width: 20ch; margin: 0 0 1.17rem; font-size: clamp(2.5rem, 5.05vw, 4.55rem); line-height: 1.01; letter-spacing: -.049em; font-weight: 590; text-wrap: pretty; }
 .authors { display: flex; flex-wrap: wrap; gap: .45rem 1.6rem; margin: 0; padding: 0; list-style: none; }
 .authors li { font-weight: 570; }
